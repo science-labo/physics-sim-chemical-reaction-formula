@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学反応式マスター 🧪</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .difficulty-selector {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .difficulty-btn {
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .difficulty-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .difficulty-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .equation-container {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .equation {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .coefficient-slot {
+            display: inline-block;
+            min-width: 50px;
+            height: 50px;
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            text-align: center;
+            line-height: 50px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0 5px;
+        }
+
+        .coefficient-slot:hover {
+            background: #f0f0ff;
+            transform: scale(1.1);
+        }
+
+        .coefficient-slot.filled {
+            border-style: solid;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .coefficient-slot.filled.one {
+            background: transparent;
+            color: transparent;
+            border-color: #667eea;
+            min-width: 20px;
+        }
+
+        .compound {
+            margin: 0 5px;
+        }
+
+        .number-pad {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .number-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .number-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .number-btn:active {
+            transform: translateY(0);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-check {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-check:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-skip {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-skip:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .modal h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .modal p {
+            font-size: 1.3em;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .equation {
+                font-size: 1.5em;
+            }
+
+            .number-pad {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 化学反応式マスター</h1>
+        <p class="subtitle">係数を選んで化学反応式のバランスを完成させよう！</p>
+
+        <div class="game-info">
+            <div class="info-box">
+                スコア: <span id="score">0</span>
+            </div>
+            <div class="info-box">
+                問題: <span id="current">1</span> / <span id="total">10</span>
+            </div>
+            <div class="info-box">
+                時間: <span id="timer">0</span>秒
+            </div>
+        </div>
+
+        <div class="difficulty-selector">
+            <button class="difficulty-btn active" data-level="easy">初級</button>
+            <button class="difficulty-btn" data-level="medium">中級</button>
+            <button class="difficulty-btn" data-level="hard">上級</button>
+        </div>
+
+        <div class="equation-container">
+            <div class="equation" id="equation"></div>
+        </div>
+
+        <div class="number-pad">
+            <button class="number-btn" data-number="1">1</button>
+            <button class="number-btn" data-number="2">2</button>
+            <button class="number-btn" data-number="3">3</button>
+            <button class="number-btn" data-number="4">4</button>
+            <button class="number-btn" data-number="5">5</button>
+            <button class="number-btn" data-number="6">6</button>
+            <button class="number-btn" data-number="7">7</button>
+            <button class="number-btn" data-number="8">8</button>
+            <button class="number-btn" data-number="9">9</button>
+            <button class="number-btn" data-number="10">10</button>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-check" id="checkBtn">✓ 答え合わせ</button>
+            <button class="btn btn-skip" id="skipBtn">→ スキップ</button>
+            <button class="btn btn-reset" id="resetBtn">↺ リセット</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2>🎉 ゲーム終了！</h2>
+            <p>最終スコア: <span id="finalScore">0</span></p>
+            <p>正解数: <span id="correctCount">0</span> / <span id="totalCount">10</span></p>
+            <p>所要時間: <span id="finalTime">0</span>秒</p>
+            <br>
+            <button class="btn btn-check" id="restartBtn">もう一度プレイ</button>
+        </div>
+    </div>
+
+    <script>
+        // 化学反応式データベース
+        const equations = {
+            easy: [
+                { equation: 'H₂ + O₂ → H₂O', answer: [2, 1, 2], compounds: ['H₂', 'O₂', 'H₂O'] },
+                { equation: 'N₂ + H₂ → NH₃', answer: [1, 3, 2], compounds: ['N₂', 'H₂', 'NH₃'] },
+                { equation: 'CH₄ + O₂ → CO₂ + H₂O', answer: [1, 2, 1, 2], compounds: ['CH₄', 'O₂', 'CO₂', 'H₂O'] },
+                { equation: 'Fe + O₂ → Fe₂O₃', answer: [4, 3, 2], compounds: ['Fe', 'O₂', 'Fe₂O₃'] },
+                { equation: 'Na + Cl₂ → NaCl', answer: [2, 1, 2], compounds: ['Na', 'Cl₂', 'NaCl'] },
+                { equation: 'Mg + O₂ → MgO', answer: [2, 1, 2], compounds: ['Mg', 'O₂', 'MgO'] },
+                { equation: 'Al + O₂ → Al₂O₃', answer: [4, 3, 2], compounds: ['Al', 'O₂', 'Al₂O₃'] },
+                { equation: 'C + O₂ → CO₂', answer: [1, 1, 1], compounds: ['C', 'O₂', 'CO₂'] }
+            ],
+            medium: [
+                { equation: 'C₂H₆ + O₂ → CO₂ + H₂O', answer: [2, 7, 4, 6], compounds: ['C₂H₆', 'O₂', 'CO₂', 'H₂O'] },
+                { equation: 'Fe₂O₃ + C → Fe + CO₂', answer: [2, 3, 4, 3], compounds: ['Fe₂O₃', 'C', 'Fe', 'CO₂'] },
+                { equation: 'NH₃ + O₂ → NO + H₂O', answer: [4, 5, 4, 6], compounds: ['NH₃', 'O₂', 'NO', 'H₂O'] },
+                { equation: 'Ca(OH)₂ + HCl → CaCl₂ + H₂O', answer: [1, 2, 1, 2], compounds: ['Ca(OH)₂', 'HCl', 'CaCl₂', 'H₂O'] },
+                { equation: 'Fe + HCl → FeCl₂ + H₂', answer: [1, 2, 1, 1], compounds: ['Fe', 'HCl', 'FeCl₂', 'H₂'] },
+                { equation: 'NaOH + H₂SO₄ → Na₂SO₄ + H₂O', answer: [2, 1, 1, 2], compounds: ['NaOH', 'H₂SO₄', 'Na₂SO₄', 'H₂O'] }
+            ],
+            hard: [
+                { equation: 'C₃H₈ + O₂ → CO₂ + H₂O', answer: [1, 5, 3, 4], compounds: ['C₃H₈', 'O₂', 'CO₂', 'H₂O'] },
+                { equation: 'KMnO₄ + HCl → KCl + MnCl₂ + H₂O + Cl₂', answer: [2, 16, 2, 2, 8, 5], compounds: ['KMnO₄', 'HCl', 'KCl', 'MnCl₂', 'H₂O', 'Cl₂'] },
+                { equation: 'Fe₃O₄ + H₂ → Fe + H₂O', answer: [1, 4, 3, 4], compounds: ['Fe₃O₄', 'H₂', 'Fe', 'H₂O'] },
+                { equation: 'Al + Fe₂O₃ → Al₂O₃ + Fe', answer: [2, 1, 1, 2], compounds: ['Al', 'Fe₂O₃', 'Al₂O₃', 'Fe'] },
+                { equation: 'C₄H₁₀ + O₂ → CO₂ + H₂O', answer: [2, 13, 8, 10], compounds: ['C₄H₁₀', 'O₂', 'CO₂', 'H₂O'] }
+            ]
+        };
+
+        let currentEquation = null;
+        let userAnswer = [];
+        let score = 0;
+        let currentQuestion = 1;
+        let totalQuestions = 10;
+        let startTime = Date.now();
+        let timerInterval = null;
+        let selectedSlot = null;
+        let difficulty = 'easy';
+        let correctAnswers = 0;
+
+        // ゲーム初期化
+        function initGame() {
+            score = 0;
+            currentQuestion = 1;
+            correctAnswers = 0;
+            startTime = Date.now();
+            updateUI();
+            loadNewEquation();
+            startTimer();
+        }
+
+        // タイマー開始
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById('timer').textContent = elapsed;
+            }, 1000);
+        }
+
+        // 新しい問題を読み込む
+        function loadNewEquation() {
+            const equationList = equations[difficulty];
+            currentEquation = equationList[Math.floor(Math.random() * equationList.length)];
+            userAnswer = new Array(currentEquation.answer.length).fill(null);
+            selectedSlot = null;
+            displayEquation();
+            hideFeedback();
+        }
+
+        // 化学反応式を表示
+        function displayEquation() {
+            const equationDiv = document.getElementById('equation');
+            equationDiv.innerHTML = '';
+            
+            const compounds = currentEquation.compounds;
+            const arrowPosition = Math.ceil(compounds.length / 2);
+            
+            for (let i = 0; i < compounds.length; i++) {
+                // 係数スロット
+                const slot = document.createElement('span');
+                slot.className = 'coefficient-slot';
+                slot.dataset.index = i;
+                slot.onclick = () => selectSlot(i);
+                
+                if (userAnswer[i] !== null) {
+                    slot.classList.add('filled');
+                    if (userAnswer[i] === 1) {
+                        slot.classList.add('one');
+                        slot.textContent = '';
+                    } else {
+                        slot.textContent = userAnswer[i];
+                    }
+                }
+                equationDiv.appendChild(slot);
+                
+                // 化合物
+                const compound = document.createElement('span');
+                compound.className = 'compound';
+                compound.textContent = compounds[i];
+                equationDiv.appendChild(compound);
+                
+                // + または →
+                if (i < compounds.length - 1) {
+                    const symbol = document.createElement('span');
+                    if (i === arrowPosition - 1) {
+                        symbol.textContent = ' → ';
+                    } else {
+                        symbol.textContent = ' + ';
+                    }
+                    equationDiv.appendChild(symbol);
+                }
+            }
+        }
+
+        // スロット選択
+        function selectSlot(index) {
+            selectedSlot = index;
+            const slots = document.querySelectorAll('.coefficient-slot');
+            slots.forEach((slot, i) => {
+                if (i === index) {
+                    slot.style.borderColor = '#f59e0b';
+                    slot.style.borderWidth = '4px';
+                } else {
+                    slot.style.borderColor = '#667eea';
+                    slot.style.borderWidth = '3px';
+                }
+            });
+        }
+
+        // 数字ボタンのイベントリスナー
+        document.querySelectorAll('.number-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (selectedSlot !== null) {
+                    const number = parseInt(btn.dataset.number);
+                    userAnswer[selectedSlot] = number;
+                    displayEquation();
+                }
+            });
+        });
+
+        // 難易度変更
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                difficulty = btn.dataset.level;
+                restartGame();
+            });
+        });
+
+        // 答え合わせボタン
+        document.getElementById('checkBtn').addEventListener('click', function() {
+            console.log('答え合わせボタンがクリックされました');
+            console.log('userAnswer:', userAnswer);
+            console.log('correct answer:', currentEquation.answer);
+            
+            // すべてのスロットが入力されているかチェック
+            let allFilled = true;
+            for (let i = 0; i < userAnswer.length; i++) {
+                if (userAnswer[i] === null || userAnswer[i] === undefined) {
+                    allFilled = false;
+                    break;
+                }
+            }
+            
+            if (!allFilled) {
+                showFeedback('すべての係数を入力してください', false);
+                return;
+            }
+
+            // 正誤判定
+            let isCorrect = true;
+            if (userAnswer.length !== currentEquation.answer.length) {
+                isCorrect = false;
+            } else {
+                for (let i = 0; i < userAnswer.length; i++) {
+                    if (userAnswer[i] !== currentEquation.answer[i]) {
+                        isCorrect = false;
+                        break;
+                    }
+                }
+            }
+            
+            console.log('isCorrect:', isCorrect);
+            
+            if (isCorrect) {
+                score += 10;
+                correctAnswers++;
+                showFeedback('正解！ 🎉', true);
+                setTimeout(() => {
+                    nextQuestion();
+                }, 1500);
+            } else {
+                showFeedback('不正解... もう一度考えてみよう！正解は: ' + currentEquation.answer.join(', '), false);
+            }
+            
+            updateUI();
+        });
+
+        // スキップボタン
+        document.getElementById('skipBtn').addEventListener('click', function() {
+            showFeedback('スキップしました。正解は: ' + currentEquation.answer.join(', '), false);
+            setTimeout(() => {
+                nextQuestion();
+            }, 2000);
+        });
+
+        // リセットボタン
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            userAnswer = new Array(currentEquation.answer.length).fill(null);
+            selectedSlot = null;
+            displayEquation();
+            hideFeedback();
+        });
+
+        // 次の問題
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion > totalQuestions) {
+                endGame();
+            } else {
+                loadNewEquation();
+                updateUI();
+            }
+        }
+
+        // フィードバック表示
+        function showFeedback(message, isCorrect) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+        }
+
+        // フィードバック非表示
+        function hideFeedback() {
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback';
+            feedback.style.display = 'none';
+        }
+
+        // UI更新
+        function updateUI() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('current').textContent = currentQuestion;
+            document.getElementById('total').textContent = totalQuestions;
+        }
+
+        // ゲーム終了
+        function endGame() {
+            clearInterval(timerInterval);
+            const finalTime = Math.floor((Date.now() - startTime) / 1000);
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('totalCount').textContent = totalQuestions;
+            document.getElementById('finalTime').textContent = finalTime;
+            
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+
+        // ゲーム再開
+        function restartGame() {
+            document.getElementById('resultModal').style.display = 'none';
+            initGame();
+        }
+
+        // 再開ボタン
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        // ゲーム開始
+        initGame();
+    </script>
+</body>
+</html>
